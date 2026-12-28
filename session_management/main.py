@@ -1,29 +1,19 @@
-from agents import  Runner, set_tracing_disabled, SQLiteSession
-from my_agents.teacher_agent import assistant
-from rich import print
 import asyncio
+from agents import Runner, set_tracing_disabled, SQLiteSession
+from my_agents.teacher_agent import assistant
+from storage import database_path
 
-set_tracing_disabled(disabled=True)
-
-session = SQLiteSession("user_2","conversation.db")
 
 async def main():
-   await session.clear_session()
-   user_data = await session.get_items()
-   for user in user_data:
-       print(f"{user['role']}: {user['content']}")
+    set_tracing_disabled(disabled=True)
+    session = SQLiteSession("user_2", str(database_path()))
+    while True:
+        prompt = input("Write prompt here: ")
+        if prompt == "exit":
+            break
+        result = await Runner.run(starting_agent=assistant, input=prompt, session=session)
+        print(result.final_output)
 
-   while True:
 
-       prompt = input("Write prompt here: ")
-
-       if prompt == "exit":
-           break
-
-       results = await Runner.run(
-       starting_agent=assistant,
-       input=prompt,
-       session=session,
-   )
-  
-   print(results.final_output)
+if __name__ == "__main__":
+    asyncio.run(main())
